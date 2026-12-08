@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Make.fun Soccer Arena 2026</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0d1b2a;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    #game-container {
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #1b263b;
+    }
+    canvas {
+      display: block;
+      background: #2d6a4f;
+    }
+    #ui-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(13, 27, 42, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      pointer-events: auto;
+      text-align: center;
+      padding: 40px;
+      box-sizing: border-box;
+    }
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      color: #52b788;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    p {
+      font-size: 1.2rem;
+      color: #95d5b2;
+      max-width: 500px;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+    .btn {
+      background: #52b788;
+      color: #0d1b2a;
+      border: none;
+      padding: 14px 36px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(82, 183, 136, 0.4);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .btn:hover {
+      background: #74c69d;
+      transform: translateY(-2px);
+    }
+    .controls-hint {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #d8f3dc;
+      background: rgba(255,255,255,0.05);
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-container">
+    <canvas id="canvas" width="1000" height="600"></canvas>
+    
+    <!-- Title / Start Screen -->
+    <div id="start-screen" class="screen">
+      <h1>SOCCER ARENA 2026</h1>
+      <p>Rasakan ketegangan sepak bola arcade cepat dan seru langsung di browser kamu. Cetak gol sebanyak-banyaknya!</p>
+      <button id="start-btn" class="btn">MAIN SEKARANG</button>
+      <div class="controls-hint">
+        <strong>Kontrol:</strong> WASD / Arrow Keys untuk Bergerak | SPACE / J untuk Menendang | ESC untuk Pause
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="screen hidden">
+      <h1 id="gameover-title">PERTANDINGAN SELESAI</h1>
+      <p id="gameover-score">Skor Akhir: 0 - 0</p>
+      <button id="restart-btn" class="btn">MAIN LAGI</button>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

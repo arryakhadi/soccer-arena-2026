@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: MIT
+export const CONFIG = {
+  FIELD_WIDTH: 1000,
+  FIELD_HEIGHT: 600,
+  GOAL_WIDTH: 140,
+  GOAL_DEPTH: 30,
+  WALL_MARGIN: 50,
+  PLAYER_RADIUS: 16,
+  BALL_RADIUS: 10,
+  FRICTION: 0.98,
+  ACCEL: 0.6,
+  MAX_SPEED: 5,
+  MATCH_DURATION: 90, // seconds
+};
