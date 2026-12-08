@@ -76,11 +76,14 @@ export class Player {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Head / Face indicator
-    ctx.fillStyle = '#ffcc99';
-    ctx.beginPath();
-    ctx.arc(this.x, this.y - 4, 6, 0, Math.PI * 2);
-    ctx.fill();
+    // Number on shirt
+    if (this.number) {
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(this.number), this.x, this.y + 1);
+    }
 
     if (this.isControlled) {
       ctx.strokeStyle = '#ffeb3b';

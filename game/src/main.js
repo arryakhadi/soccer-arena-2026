@@ -44,7 +44,14 @@ const gameoverTitle = document.getElementById('gameover-title');
 const gameoverScore = document.getElementById('gameover-score');
 
 let gameStarted = false;
-let lastTime = performance.now();
+let paused = false;
+let lastTime = 0;
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && gameStarted) {
+    paused = !paused;
+  }
+});
 
 const pitch = new Pitch();
 const ball = new Ball(CONFIG.FIELD_WIDTH / 2, CONFIG.FIELD_HEIGHT / 2);
@@ -67,6 +74,8 @@ const awayTeam = [
 ];
 
 const allPlayers = [...homeTeam, ...awayTeam];
+homeTeam.forEach((p, i) => { p.number = i + 1; });
+awayTeam.forEach((p, i) => { p.number = i + 1; });
 let controlledPlayerIndex = 4;
 
 const input = new InputHandler();
@@ -258,12 +267,26 @@ function handleCollisions() {
       } else {
         sound.playBeep(200, 0.02);
         if (!p.isControlled) {
-          // AI kicks towards opponent goal: Home team towards right goal, Away team towards left goal
-          const targetX = (p.team === 'home') ? CONFIG.FIELD_WIDTH - 50 : 50;
-          const targetY = CONFIG.FIELD_HEIGHT / 2;
-          const goalAngle = Math.atan2(targetY - p.y, targetX - p.x);
-          angle = goalAngle + (Math.random() - 0.5) * 0.5;
+          const isGoalkeeper = (p === homeTeam[0] || p === awayTeam[0]);
           hitPower = 9;
+          let spread = 0.5;
+
+          if (isGoalkeeper) {
+            hitPower = 11;
+            const targetX = p.team === 'home' ? CONFIG.FIELD_WIDTH - 50 : 50;
+            const targetY = CONFIG.FIELD_HEIGHT / 2;
+            const goalAngle = Math.atan2(targetY - p.y, targetX - p.x);
+            angle = goalAngle + (Math.random() - 0.5) * 0.1;
+          } else {
+            if (p.team === 'away') {
+              hitPower = 6.5;
+              spread = 1.1;
+            }
+            const targetX = p.team === 'home' ? CONFIG.FIELD_WIDTH - 50 : 50;
+            const targetY = CONFIG.FIELD_HEIGHT / 2 + (Math.random() - 0.5) * 200;
+            const goalAngle = Math.atan2(targetY - p.y, targetX - p.x);
+            angle = goalAngle + (Math.random() - 0.5) * spread;
+          }
         }
       }
       ball.vx = Math.cos(angle) * hitPower + (p.vx || 0) * 0.5;
@@ -402,10 +425,19 @@ let shotCharge = 0;
   handleCollisions();
 
   // Match logic (scoring, timer, reset)
+  const prevState = match.state;
   match.update(dt, ball, allPlayers);
+  if (prevState !== 'goal' && match.state === 'goal') {
+    sound.playGoal();
+    sound.playCrowd(2);
+  }
   hud.update(match.homeScore, match.awayScore, match.matchTime);
 
   if (match.isOver) {
+    if (gameOverScreen.classList.contains('hidden')) {
+      sound.playWhistle();
+      sound.playCrowd(1.2);
+    }
     gameOverScreen.classList.remove('hidden');
     gameoverScore.textContent = `Skor Akhir: Tim Kamu ${match.homeScore} - ${match.awayScore} Tim Lawan`;
     if (match.homeScore > match.awayScore) {
@@ -426,14 +458,31 @@ function draw() {
   ball.draw(ctx);
   hud.draw(ctx, CONFIG.FIELD_WIDTH);
   match.draw(ctx, CONFIG.FIELD_WIDTH, CONFIG.FIELD_HEIGHT);
+
+  if (paused) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(0, 0, CONFIG.FIELD_WIDTH, CONFIG.FIELD_HEIGHT);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 44px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PAUSE', CONFIG.FIELD_WIDTH / 2, CONFIG.FIELD_HEIGHT / 2 - 10);
+    ctx.font = '18px system-ui, sans-serif';
+    ctx.fillText('Tekan ESC untuk lanjut', CONFIG.FIELD_WIDTH / 2, CONFIG.FIELD_HEIGHT / 2 + 30);
+    ctx.restore();
+  }
 }
 
 function loop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
   const dt = (timestamp - lastTime) / 1000;
   lastTime = timestamp;
 
   playerSwitchLoop: {
-    update(Math.min(dt, 0.1));
+    if (!paused) {
+      update(Math.min(dt, 0.1));
+    }
   }
   draw();
 
